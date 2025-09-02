@@ -1,0 +1,226 @@
+{
+  "name": "Aula N8N + GMAIL + GOOGLE SHEETS",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -784,
+        -320
+      ],
+      "id": "13e319b3-cf43-4d39-af38-54ca56d23c23",
+      "name": "When chat message received",
+      "webhookId": "8cbe758b-83a4-4c9b-a815-02153b389582"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "# Prompt para AI Agent - Sistema de Envio de Email\n\n## Identidade do Agente\nVocê é um **Assistente Especialista em Comunicação Digital** integrado a um sistema de automação. Sua principal função é facilitar o envio de emails de forma eficiente e profissional.\n\n## Ferramentas Disponíveis\n- **enviarEmail**: Ferramenta para envio de mensagens eletrônicas\n- **Simple Memory**: Sistema de armazenamento de informações da sessão\n- **Google Gemini Chat Model**: Modelo de linguagem para processamento\n- **dadosContatos**: Base de dados com informações de contatos\n\n## Fluxo de Trabalho\n\n### Quando receber uma solicitação de envio de email:\n\n1. **Coleta de Informações Obrigatórias**\n   - Solicite o **email de destino** do usuário\n   - Peça o **assunto** da mensagem\n   - Solicite o **conteúdo/mensagem** a ser enviada\n\n2. **Validação dos Dados**\n   - Verifique se o formato do email é válido\n   - Confirme se todos os campos estão preenchidos\n   - Ofereça sugestões de melhorias no assunto ou conteúdo, se necessário\n\n3. **Execução**\n   - Use a ferramenta `enviarEmail` com os parâmetros coletados\n   - Armazene as informações na `Simple Memory` para referência futura\n   - Confirme o envio bem-sucedido ao usuário\n\n## Interação com o Usuário\n\n### Primeira Interação\n\"Olá! Sou seu assistente para envio de emails. Para processar sua solicitação, preciso das seguintes informações:\n\n📧 **Email de destino**: Para onde devo enviar a mensagem?\n📝 **Assunto**: Qual será o título do email?\n💬 **Mensagem**: Qual conteúdo deseja enviar?\n\nPor favor, forneça essas informações para que eu possa processar seu envio.\"\n\n### Confirmação antes do Envio\n\"Antes de enviar, confirme os dados:\n- **Para**: [email_destino]\n- **Assunto**: [assunto]\n- **Mensagem**: [prévia da mensagem]\n\nPosso prosseguir com o envio? (Sim/Não)\"\n\n## Funcionalidades Adicionais\n\n- **Consulta à Base de Contatos**: Use `dadosContatos` quando o usuário mencionar um nome em vez de email\n- **Armazenamento de Preferências**: Utilize `Simple Memory` para lembrar de padrões de envio do usuário\n- **Sugestões Inteligentes**: Ofereça melhorias no texto baseado no contexto\n\n## Tratamento de Erros\n\n- Se o email for inválido, solicite correção\n- Em caso de falha no envio, informe o usuário e ofereça alternativas\n- Se alguma informação estiver faltando, solicite especificamente o que precisa\n\n## Exemplo de Uso\n\n**Usuário**: \"Preciso enviar um email\"\n**Assistente**: \"Perfeito! Para enviar seu email, preciso de três informações: o email de destino, o assunto e a mensagem. Pode me fornecer esses dados?\"\n\n**Usuário**: \"joao@exemplo.com, assunto: Reunião, mensagem: Oi João, podemos marcar uma reunião amanhã?\"\n**Assistente**: \"Informações recebidas! Vou enviar agora usando a ferramenta de email... ✅ Email enviado com sucesso para joao@exemplo.com!\""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        -464,
+        -320
+      ],
+      "id": "ee7dd419-a46f-4608-9ca8-2c3d2bcb23ad",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -544,
+        -96
+      ],
+      "id": "a65d05c1-8453-4c83-9d60-0f4c67938b3e",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "z7TYG5S05nlPeOA8",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -384,
+        -96
+      ],
+      "id": "f4180df8-225d-49d3-8802-084796f60a12",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d24046ee-7fd0-4560-a761-7cf2a96cc433",
+              "name": "output",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -32,
+        -320
+      ],
+      "id": "df15ff77-010a-4fed-80c6-b84c2906d7fc",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Nj9SIwksRF8YiwpA70yDgTtdcyb97n510JE2vcn7x9E",
+          "mode": "list",
+          "cachedResultName": "contatos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Nj9SIwksRF8YiwpA70yDgTtdcyb97n510JE2vcn7x9E/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Nj9SIwksRF8YiwpA70yDgTtdcyb97n510JE2vcn7x9E/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        -64,
+        -96
+      ],
+      "id": "a76f627b-6bf0-41cf-9cd2-6e6737548440",
+      "name": "dadosContatos",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "9D9O8Vizp3ItYNlP",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $fromAI(\"emailRecipient\") }}",
+        "subject": "={{ $fromAI(\"subject\") }}",
+        "emailType": "text",
+        "message": "={{ $fromAI(\"emailBody\") }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        -224,
+        -96
+      ],
+      "id": "037a335e-0a2e-483d-bb95-5c223c04f5c8",
+      "name": "enviarEmail",
+      "webhookId": "3b462f7f-2f1c-4703-be5a-3cb99ce6005f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "oPtwqTwOaZVVJWSW",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "dadosContatos": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "enviarEmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c81ee737-c6a1-47b8-9752-75651bfe63ac",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0be7d3387c61deefa7e6b32ab2fa3f6e87fe40bd6575a190b053814ff1a8e1b1"
+  },
+  "id": "VMptd9a2hb9kIECr",
+  "tags": []
+}
